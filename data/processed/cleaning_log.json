@@ -1,0 +1,71 @@
+{
+  "summary": {
+    "raw_transactions": 52930,
+    "clean_transactions": 52930,
+    "users": 33530,
+    "attractions": 30,
+    "catalogue": 1698
+  },
+  "steps": [
+    {
+      "Step": "Transactions: duplicates",
+      "What was done": "Removed exact duplicate rows and repeated TransactionIds.",
+      "Rows / values affected": 0
+    },
+    {
+      "Step": "Transactions: invalid values",
+      "What was done": "Checked Rating (1-5), VisitMonth (1-12), VisitMode (valid id) and VisitYear. Invalid rows are dropped.",
+      "Rows / values affected": 0
+    },
+    {
+      "Step": "Transactions: dates",
+      "What was done": "Combined VisitYear + VisitMonth into one standard Period date (first of month).",
+      "Rows / values affected": 52930
+    },
+    {
+      "Step": "Users: missing city",
+      "What was done": "CityId missing -> set to 0 ('Unknown').",
+      "Rows / values affected": 4
+    },
+    {
+      "Step": "Users: region / continent",
+      "What was done": "Region and continent are rebuilt from the user's country (Country -> Region -> Continent) so the hierarchy is consistent. Includes users whose RegionId was 0 ('-').",
+      "Rows / values affected": 21
+    },
+    {
+      "Step": "Users: city vs country",
+      "What was done": "City.xlsx has a CountryId that disagrees with the user's own CountryId. The user's country is treated as the source of truth; City.xlsx is only used for the city name.",
+      "Rows / values affected": 6048
+    },
+    {
+      "Step": "Cities: names",
+      "What was done": "Trimmed whitespace; blank or '-' city names -> 'Unknown'.",
+      "Rows / values affected": 9
+    },
+    {
+      "Step": "Attractions: city ids",
+      "What was done": "Item.xlsx city ids 1/2/3 do not match City.xlsx; mapped to Bali / Malang / Yogyakarta from the attraction names and addresses.",
+      "Rows / values affected": 30
+    },
+    {
+      "Step": "Join check",
+      "What was done": "Transactions joined to users, attractions and visit modes. Rows with a missing key after the join.",
+      "Rows / values affected": 0
+    },
+    {
+      "Step": "Ratings",
+      "What was done": "Ratings are already on a clean 1-5 scale, so no outliers were removed. They are standardised inside the model pipelines (linear models) rather than rewritten in the data.",
+      "Rows / values affected": 52930
+    },
+    {
+      "Step": "Catalogue: mixed types",
+      "What was done": "Updated_Item.xlsx mixes numeric type ids and text labels in AttractionTypeId; unified into one AttractionType / Category column.",
+      "Rows / values affected": 1668
+    },
+    {
+      "Step": "Catalogue: location",
+      "What was done": "Country parsed from the address; continent / region looked up from Country.xlsx. Only 30 catalogue attractions have visitor reviews; the rest are used for discovery.",
+      "Rows / values affected": 1698
+    }
+  ]
+}
